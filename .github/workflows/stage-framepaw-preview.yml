@@ -14,12 +14,8 @@ jobs:
           ref: 7cfcd898bd156460b2ef3ccf64539c841397d5c5
           path: site
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: milars-z/FramePaw
-          ref: refs/heads/improve/clip-continuity
-          path: framepaw
-          persist-credentials: false
+      - name: Clone public SHA-256 source without initializing a SHA-1 checkout
+        run: git clone --depth=1 --branch improve/clip-continuity https://github.com/milars-z/FramePaw.git framepaw
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.13'
