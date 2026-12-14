@@ -1,0 +1,51 @@
+name: Stage FramePaw interaction preview
+on:
+  push:
+    branches: ['stage/framepaw-interaction-20261214']
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bbd33c0f80db12371f32d6861c5999e5cb2f2d1e
+          path: site
+          persist-credentials: false
+      - name: Clone public SHA-256 sources
+        run: git clone --depth=1 --branch improve/clip-continuity https://github.com/milars-z/FramePaw.git framepaw
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build and verify pinned static sources
+        working-directory: framepaw
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b49b0f9c06b69ffb739f7de9e85d2dfb473e1b466641171224d5f8266c7072d9
+          npm ci --ignore-scripts
+          npm test
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python tools/convert.py
+          npm run build
+          test "$(find dist -type f | wc -l)" = 31
+          test -z "$(find dist -type l -o -type f -size +25M)"
+          sha256sum dist/pet.onnx dist/ort-wasm-simd-threaded.wasm
+      - name: Stage only the updated app path
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f site/apps/framepaw/index.html
+          cp -a framepaw/dist/. site/apps/framepaw/
+          cd site
+          git add -- apps/framepaw
+          test -z "$(git diff --cached --name-only | grep -v '^apps/framepaw/' || true)"
+          test -z "$(git diff --cached --diff-filter=D --name-only)"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update FramePaw with optional interaction exports"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/package/framepaw-interaction-20261214
