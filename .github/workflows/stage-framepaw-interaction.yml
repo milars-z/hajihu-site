@@ -26,7 +26,7 @@ jobs:
         working-directory: framepaw
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = b49b0f9c06b69ffb739f7de9e85d2dfb473e1b466641171224d5f8266c7072d9
+          test "$(git rev-parse HEAD)" = 5ed81e11b08596102bb21cd8d67c9eae158e15f21890acb4d167ebd5490b8854
           npm ci --ignore-scripts
           npm test
           python -m pip install --disable-pip-version-check -r requirements.txt
@@ -48,4 +48,4 @@ jobs:
           test -z "$(git diff --cached --diff-filter=D --name-only)"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update FramePaw with optional interaction exports"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/package/framepaw-interaction-20261214
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/package/framepaw-interaction-20261214-b
