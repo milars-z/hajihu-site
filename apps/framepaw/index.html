@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="./paw.svg" />
     <title>帧爪 FramePaw · 宠物 GIF 工作室</title>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=sample-layout-2" />
   </head>
   <body>
     <header>
@@ -52,18 +52,24 @@
           <small>支持浏览器可播放的 MP4、WebM 等 · 最长 3 分钟</small>
         </button>
         <input id="file" type="file" accept="video/*" hidden />
-        <div class="samples">
-          <h3>用样片试试</h3>
-          <p><a href="./examples/">看样片库：原图、Q 版动画与抠图实测 ↗</a></p>
-          <button data-demo="solo">
-            <img src="./solo.jpg" alt="" /><span>盯紧小玩具<small>小猫扑抓 · 2.5 秒</small></span
-            ><i>▶</i>
-          </button>
-          <button data-demo="duo">
-            <img src="./duo.jpg" alt="" /><span>两只一起玩<small>双猫分屏 · 3 秒</small></span
-            ><i>▶</i>
-          </button>
-        </div>
+        <section class="samples" aria-labelledby="sample-heading">
+          <div class="samples-heading">
+            <h3 id="sample-heading">用样片试试</h3>
+            <a class="samples-link" href="./examples/">看样片库 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="sample-grid">
+            <button type="button" data-demo="solo">
+              <img src="./solo.jpg" alt="" />
+              <span class="sample-copy"><strong>盯紧小玩具</strong><small>小猫扑抓 · 2.5 秒</small></span>
+              <i aria-hidden="true">▶</i>
+            </button>
+            <button type="button" data-demo="duo">
+              <img src="./duo.jpg" alt="" />
+              <span class="sample-copy"><strong>两只一起玩</strong><small>双猫分屏 · 3 秒</small></span>
+              <i aria-hidden="true">▶</i>
+            </button>
+          </div>
+        </section>
       </section>
       <section id="editor" hidden>
         <h2>挑一段喜欢的动作</h2>
