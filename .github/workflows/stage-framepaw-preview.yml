@@ -1,0 +1,56 @@
+name: Stage FramePaw preview
+on:
+  push:
+    branches: ['stage/framepaw-preview-20261214']
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7cfcd898bd156460b2ef3ccf64539c841397d5c5
+          path: site
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: milars-z/FramePaw
+          ref: 96b0f271feaab7530eafcf7146a893a0f8474b5d308b191e23b776351fbbab5a
+          path: framepaw
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build pinned static sources
+        working-directory: framepaw
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 96b0f271feaab7530eafcf7146a893a0f8474b5d308b191e23b776351fbbab5a
+          npm ci --ignore-scripts
+          npm test
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python tools/convert.py
+          npm run build
+          test "$(find dist -type f | wc -l)" = 29
+          test -z "$(find dist -type l -o -type f -size +25M)"
+          sha256sum dist/pet.onnx dist/ort-wasm-simd-threaded.wasm
+      - name: Create isolated Pages candidate commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test ! -e site/apps/framepaw
+          mkdir -p site/apps/framepaw
+          cp -a framepaw/dist/. site/apps/framepaw/
+          cd site
+          git add -- apps/framepaw
+          test -z "$(git diff --cached --name-only | grep -v '^apps/framepaw/' || true)"
+          test "$(git diff --cached --name-only | wc -l)" = 29
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish FramePaw browser preview under /apps/framepaw/"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:refs/heads/package/framepaw-preview-20261214
